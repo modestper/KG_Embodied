@@ -643,6 +643,13 @@
               直接输入只读 Cypher 和 JSON 参数，不调用 LLM，不绑定 i/q
               测试集。仅点击执行时查询，仿真每帧更新不会触发查询。
             </p>
+            <p class="graph-query-note">
+              支持按配送时间或 step 查询：Cypher 使用 <code>$step_index</code> 时，JSON
+              可填 <code>{"run_id":"你的运行ID","time":"10:30:00"}</code>，也可填
+              <code>{"run_id":"你的运行ID","step_index":2300}</code>。
+              time 支持 HH:MM[:SS] 或当天分钟数，落在两步之间取前一步；使用
+              <code>$time_minute</code> 的查询也能从 step_index 自动补齐时间。
+            </p>
             <p id="graphQueryTarget" class="graph-query-note">
               正在读取服务端查询目标…
             </p>
@@ -705,6 +712,7 @@ LIMIT $limit</textarea>
             <p id="graphQueryStatus" class="graph-query-note" role="status">
               等待读取配置。
             </p>
+            <p id="graphQueryTimeResolution" class="graph-query-note" role="status"></p>
             <p id="graphQueryError" class="graph-query-error" role="alert"></p>
             <div class="graph-query-timing">
               <div>
@@ -735,7 +743,7 @@ LIMIT $limit</textarea>
                 时间；后端查询含取回结果，后端总计不含 HTTP
                 响应序列化；网页请求含 HTTP 和 JSON
                 解析、不含表格渲染。各项有包含关系，不能直接相加。准备阶段包含
-                EXPLAIN 校验，可能预热计划缓存。
+                配送时间与 step 转换（需要时）以及 EXPLAIN 校验，可能预热计划缓存。
               </p>
               <p class="graph-query-note">
                 同一时刻仅允许一个手动查询。展示上限不限制数据库扫描量，请在

@@ -65,10 +65,13 @@ class RayContextQueryTest(unittest.TestCase):
         self.assertEqual(args.max_workers, 100)
         self.assertEqual(shared.resolve_drone_ids(args), [f"drone-{i}" for i in range(1, 101)])
         self.assertEqual(args.max_connection_pool_size, 1)
-        self.assertNotEqual(args.summary_json, shared.DEFAULT_SUMMARY_PATH)
+        self.assertIsNone(args.query_log_jsonl)
+        self.assertIsNone(args.context_jsonl)
+        self.assertIsNone(args.summary_json)
 
     def test_explicit_drone_selection_is_preserved(self):
         args = benchmark.parse_args(["--max-workers", "2", "--drone-id", "drone-7",
+                                     "--query-log-jsonl", "queries.jsonl", "--context-jsonl", "contexts.jsonl",
                                      "--no-query-log", "--no-context-log"])
         self.assertEqual(shared.resolve_drone_ids(args), ["drone-7"])
         self.assertIsNone(args.query_log_jsonl)

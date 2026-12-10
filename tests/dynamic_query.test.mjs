@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { formatQueryMs, formatQueryValue, initGraphQueryPanel, parseParameters } from "../src/dynamic_query.mjs";
+import { formatQueryMs, formatQueryValue, formatTimeResolution, initGraphQueryPanel, parseParameters } from "../src/dynamic_query.mjs";
 
 class Element {
   constructor() {
@@ -90,6 +90,47 @@ describe("manual graph query panel", () => {
     await f.el("graphQueryForm").handlers.submit({ preventDefault() {} });
     assert.equal(f.calls.length, 1);
     assert.match(f.el("graphQueryError").textContent, /JSON 对象/);
+  });
+
+  it("submits time parameters unchanged and shows the server-resolved step", async () => {
+    const f = fixture();
+    await initGraphQueryPanel(f.document, f.fetcher);
+    f.el("graphQueryCypher").value = "RETURN $step_index";
+    f.el("graphQueryParams").value = '{"run_id":"run-a","time":"10:30:03"}';
+    f.setResponse({
+      ok: true, target: "bolt://localhost", database: "neo4j", executed_at: "2026-11-11T00:00:00Z",
+      columns: ["step_index"], rows: [[100]], row_count: 1, notifications: [], timing: {},
+      resolved_parameters: { run_id: "run-a", time: "10:30:03", time_minute: 630.05, step_index: 100 },
+      time_resolution: { source: "time", run_id: "run-a", requested_time: "10:30:03",
+        time_minute: 630.05, step_index: 100, step_time_minute: 630 },
+    });
+    await f.el("graphQueryForm").handlers.submit({ preventDefault() {} });
+    assert.deepEqual(JSON.parse(f.calls[1][1].body).parameters, { run_id: "run-a", time: "10:30:03" });
+    assert.match(f.el("graphQueryTimeResolution").textContent, /10:30:03 → step_index=100/);
+    assert.match(f.el("graphQueryTimeResolution").textContent, /Step 时间 630 分钟/);
+    assert.equal(f.el("graphQueryParams").value, '{"run_id":"run-a","time":"10:30:03"}');
+    f.setResponse({ ok: false, error: "找不到 Step" });
+    await f.el("graphQueryForm").handlers.submit({ preventDefault() {} });
+    assert.equal(f.el("graphQueryTimeResolution").textContent, "");
+    assert.match(f.el("graphQueryError").textContent, /找不到 Step/);
+  });
+
+  it("keeps direct step parameters available without requiring time", async () => {
+    const f = fixture();
+    await initGraphQueryPanel(f.document, f.fetcher);
+    f.el("graphQueryCypher").value = "RETURN $step_index";
+    f.el("graphQueryParams").value = '{"run_id":"run-a","step_index":100}';
+    await f.el("graphQueryForm").handlers.submit({ preventDefault() {} });
+    assert.deepEqual(JSON.parse(f.calls[1][1].body).parameters, { run_id: "run-a", step_index: 100 });
+    assert.equal(f.el("graphQueryTimeResolution").textContent, "");
+  });
+
+  it("explains step-to-time and time-to-minute conversion", () => {
+    assert.equal(formatTimeResolution(null), "");
+    assert.match(formatTimeResolution({ source: "step_index", step_index: 100, time_minute: 630, run_id: "a" }),
+      /step_index=100 → 配送时间 630 分钟/);
+    assert.equal(formatTimeResolution({ source: "time", requested_time: "10:30", time_minute: 630 }),
+      "配送时间 10:30 → time_minute=630");
   });
 
   it("clears stale results on failed requests and does not call simulation endpoints", async () => {

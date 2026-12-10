@@ -132,8 +132,7 @@ def parse_args(argv=None):
     parser.add_argument("--list-queries", action="store_true", help="列出可用查询和查询包后退出")
     parser.add_argument("--drone-id", action="append", default=[], help="显式指定 drone id，可重复传入")
     parser.add_argument("--drone-ids", default=None, help="逗号分隔 drone id")
-    parser.add_argument("--step-index", type=int, default=shared.env_int("KG_STEP_INDEX"))
-    parser.add_argument("--time-minute", type=float, default=shared.env_float("KG_TIME_MINUTE"))
+    shared.add_time_arguments(parser)
     parser.add_argument("--history-steps", type=shared.positive_int, default=20)
     parser.add_argument("--event-window-minutes", type=float, default=30.0)
     parser.add_argument("--deadline-horizon-minutes", type=float, default=60.0)
@@ -174,8 +173,8 @@ def main():
     if not args.run_id:
         raise SystemExit("需要 --run-id 或 KG_RUN_ID")
 
-    # Resolve the time once, then close the parent driver before spawning workers.
-    if args.time_minute is None and shared.queries_require_params(selected_queries, {"time_minute", "start_time"}):
+    # Resolve time/step once before spawning workers, then close the parent driver.
+    if shared.needs_time_resolution(args, selected_queries):
         driver = shared.make_driver(args.uri, args.user, args.password, max_connection_pool_size=1)
         try:
             shared.resolve_time_args(driver, args, selected_queries)

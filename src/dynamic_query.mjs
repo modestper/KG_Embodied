@@ -21,6 +21,17 @@ export function formatQueryMs(value) {
   return typeof value === "number" && Number.isFinite(value) ? `${value.toFixed(3)} ms` : "—";
 }
 
+export function formatTimeResolution(resolution) {
+  if (!resolution) return "";
+  if (resolution.source === "step_index") {
+    return `step_index=${resolution.step_index} → 配送时间 ${resolution.time_minute} 分钟 · Run ${resolution.run_id}`;
+  }
+  if (resolution.step_index === undefined) {
+    return `配送时间 ${resolution.requested_time} → time_minute=${resolution.time_minute}`;
+  }
+  return `配送时间 ${resolution.requested_time} → step_index=${resolution.step_index}（Step 时间 ${resolution.step_time_minute} 分钟）· Run ${resolution.run_id}`;
+}
+
 function fillTable(document, head, body, columns, rows) {
   const header = document.createElement("tr");
   for (const column of columns) {
@@ -55,6 +66,7 @@ export async function initGraphQueryPanel(document = globalThis.document, fetche
   const status = el("graphQueryStatus");
   const error = el("graphQueryError");
   const warnings = el("graphQueryWarnings");
+  const timeResolution = el("graphQueryTimeResolution");
   const history = [];
   let lastResult = null;
   let busy = false;
@@ -94,6 +106,7 @@ export async function initGraphQueryPanel(document = globalThis.document, fetche
     submit.disabled = true;
     exportButton.disabled = true;
     lastResult = null;
+    timeResolution.textContent = "";
     setTiming();
     el("graphQueryHead").replaceChildren();
     el("graphQueryRows").replaceChildren();
@@ -114,6 +127,7 @@ export async function initGraphQueryPanel(document = globalThis.document, fetche
       if (!response.ok || !result.ok) throw new Error(result.error || `查询失败（HTTP ${response.status}）。`);
       result.timing.browser_request_ms = browserMs;
       setTiming(result.timing);
+      timeResolution.textContent = formatTimeResolution(result.time_resolution);
       fillTable(document, el("graphQueryHead"), el("graphQueryRows"), result.columns, result.rows);
       status.textContent = `${result.target} / ${result.database || "默认库"} · 已展示 ${result.row_count} 行${result.truncated ? "（结果已截断，请缩小查询范围或调整展示上限）" : ""} · ${new Date(result.executed_at).toLocaleTimeString()}`;
       warnings.textContent = result.notifications.map((item) => `[${item.severity || "提示"} ${item.code}] ${item.description}`).join("\n");
@@ -122,6 +136,8 @@ export async function initGraphQueryPanel(document = globalThis.document, fetche
         target: result.target,
         database: result.database,
         ...request,
+        resolved_parameters: result.resolved_parameters ?? request.parameters,
+        time_resolution: result.time_resolution ?? null,
         row_count: result.row_count,
         truncated: result.truncated,
         timing: result.timing,

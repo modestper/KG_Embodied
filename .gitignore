@@ -32,7 +32,7 @@ test_stage/
 # th_test50, notest50, and test100.
 /*test[0-9]*/
 
-
+docs/
 /.ray_tmp/
 /data/lade_llm_context_100drones_contexts.jsonl
 
@@ -51,3 +51,7 @@ test_stage/
 /data/traces/
 /data/traces.json
 /data/.traces.lock
+
+lade-index-export-20261208/
+
+embodied_neo4j.neo4j.conf.before-20261209-144329

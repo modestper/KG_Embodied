@@ -61,6 +61,14 @@ class ReadStatementTest(unittest.TestCase):
         self.assertEqual(actual, "/* PROFILE */ PROFILE RETURN 'PROFILE' AS value")
         self.assertEqual(explain, "/* PROFILE */ EXPLAIN RETURN 'PROFILE' AS value")
 
+    def test_parameter_names_ignore_literals_and_nested_comments(self):
+        names = set()
+        read_statement(
+            "/* $time_minute /* $ignored */ */ RETURN '$step_index', $time, $run_id // $unused",
+            names,
+        )
+        self.assertEqual(names, {"time", "run_id"})
+
     def test_existing_i_queries_remain_accepted_without_being_used_as_ui_catalog(self):
         from scripts.lade_llm_context_queries import CONTEXT_QUERIES
 
@@ -71,7 +79,7 @@ class ReadStatementTest(unittest.TestCase):
 
 
 class GraphQueryServiceTest(unittest.TestCase):
-    def make_service(self, values=(1, 2), query_type="r"):
+    def make_service(self, values=(1, 2), query_type="r", lookup_rows=None):
         self.summary = SimpleNamespace(
             result_available_after=2, result_consumed_after=3, database="neo4j",
             gql_status_objects=[SimpleNamespace(is_notification=True, gql_status="01N52",
@@ -87,12 +95,108 @@ class GraphQueryServiceTest(unittest.TestCase):
         preflight = Mock()
         preflight.consume.return_value = SimpleNamespace(query_type=query_type)
         self.tx.run.side_effect = [preflight, self.result]
+        if lookup_rows is not None:
+            self.lookup_result = MagicMock()
+            self.lookup_result.__iter__.return_value = iter(lookup_rows)
+            self.tx.run.side_effect = [self.lookup_result, preflight, self.result]
         self.session = MagicMock()
         self.session.__enter__.return_value = self.session
         self.session.begin_transaction.return_value = self.tx
         self.driver = Mock()
         self.driver.session.return_value = self.session
         return GraphQueryService(GraphQuerySettings(uri="bolt://localhost:61687", password="secret"), self.driver)
+
+    def test_time_input_fills_step_before_explain_and_preserves_event_cutoff(self):
+        service = self.make_service(lookup_rows=[{"step_index": 100, "time_minute": 630.0}])
+        parameters = {"run_id": "run-a", "time": "10:30:03", "step_index": None}
+        result = service.execute({
+            "query": "RETURN $step_index, $time_minute, $run_id", "parameters": parameters,
+        })
+        self.assertIsNone(parameters["step_index"])
+        resolved = result["resolved_parameters"]
+        self.assertEqual(resolved["step_index"], 100)
+        self.assertAlmostEqual(resolved["time_minute"], 630.05)
+        self.assertEqual(resolved["time"], "10:30:03")
+        self.assertEqual(result["time_resolution"]["step_time_minute"], 630.0)
+        self.assertEqual(self.tx.run.call_count, 3)
+        lookup, preflight, query = self.tx.run.call_args_list
+        self.assertIn("ORDER BY s.time_minute DESC, s.step_index DESC", lookup.args[0])
+        self.assertEqual(lookup.kwargs["parameters"]["run_id"], "run-a")
+        self.assertEqual(preflight.kwargs["parameters"], resolved)
+        self.assertEqual(query.kwargs["parameters"], resolved)
+        self.lookup_result.consume.assert_called_once()
+        self.tx.rollback.assert_called_once()
+        self.tx.commit.assert_not_called()
+        self.assertIn("time_resolution_ms", result["timing"])
+
+    def test_step_input_can_fill_time_minute(self):
+        service = self.make_service(lookup_rows=[{"step_index": 100, "time_minute": 630.0}])
+        result = service.execute({
+            "query": "RETURN $time_minute", "parameters": {"run_id": "run-a", "step_index": 100},
+        })
+        self.assertEqual(result["resolved_parameters"]["time_minute"], 630.0)
+        self.assertEqual(result["time_resolution"]["source"], "step_index")
+        self.assertEqual(self.tx.run.call_args_list[0].kwargs["parameters"],
+                         {"run_id": "run-a", "step_index": 100})
+
+    def test_time_alias_can_fill_minutes_without_looking_up_step(self):
+        service = self.make_service()
+        result = service.execute({"query": "RETURN $time_minute", "parameters": {"time": "10:30"}})
+        self.assertEqual(result["resolved_parameters"]["time_minute"], 630)
+        self.assertEqual(self.tx.run.call_count, 2)
+
+    def test_explicit_parameters_and_unrelated_time_queries_are_not_rewritten(self):
+        for query, parameters in (
+            ("RETURN $step_index, $time_minute", {"step_index": 100, "time_minute": 630}),
+            ("RETURN $step_index", {"step_index": 100}),
+            ("RETURN $time AS clock, '$step_index'", {"time": "any literal string"}),
+        ):
+            with self.subTest(query=query):
+                service = self.make_service()
+                result = service.execute({"query": query, "parameters": parameters})
+                self.assertEqual(self.tx.run.call_count, 2)
+                self.assertEqual(result["resolved_parameters"], parameters)
+                self.assertIsNone(result["time_resolution"])
+
+    def test_conversion_uses_explicit_run_before_environment_fallback(self):
+        for parameters, expected_run in (({"time": 630}, "default-run"),
+                                         ({"time": 630, "run_id": "explicit-run"}, "explicit-run")):
+            with self.subTest(parameters=parameters):
+                service = self.make_service(lookup_rows=[{"step_index": 100, "time_minute": 630}])
+                service.settings = GraphQuerySettings(uri="bolt://localhost:61687", run_id="default-run")
+                result = service.execute({"query": "RETURN $step_index, $run_id", "parameters": parameters})
+                self.assertEqual(result["resolved_parameters"]["run_id"], expected_run)
+                self.assertEqual(self.tx.run.call_args_list[0].kwargs["parameters"]["run_id"], expected_run)
+
+    def test_missing_step_fails_before_user_query_and_releases_slot(self):
+        for query, parameters in (
+            ("RETURN $step_index", {"run_id": "run-a", "time": 0}),
+            ("RETURN $time_minute", {"run_id": "run-a", "step_index": 999}),
+        ):
+            with self.subTest(query=query):
+                service = self.make_service(lookup_rows=[])
+                with self.assertRaises(GraphQueryError) as caught:
+                    service.execute({"query": query, "parameters": parameters})
+                self.assertEqual(caught.exception.code, "step_not_found")
+                self.assertEqual(self.tx.run.call_count, 1)
+                self.assertTrue(service._slot.acquire(blocking=False))
+                service._slot.release()
+
+    def test_invalid_conversion_inputs_are_not_sent_to_database(self):
+        cases = [
+            ("RETURN $step_index", {"time": "10:30"}),
+            ("RETURN $step_index", {"run_id": "run-a", "time": "24:00"}),
+            ("RETURN $step_index", {"run_id": "run-a", "time": True}),
+            ("RETURN $step_index", {"run_id": "run-a", "time": -1}),
+            ("RETURN $time_minute", {"run_id": "run-a", "step_index": True}),
+            ("RETURN $time_minute", {"run_id": "run-a", "step_index": 1.5}),
+        ]
+        for query, parameters in cases:
+            with self.subTest(parameters=parameters):
+                service = self.make_service()
+                with self.assertRaises(GraphQueryError):
+                    service.execute({"query": query, "parameters": parameters})
+                self.tx.run.assert_not_called()
 
     def test_read_uses_preflight_and_rollback_and_returns_separate_timings(self):
         service = self.make_service()

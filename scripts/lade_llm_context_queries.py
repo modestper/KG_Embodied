@@ -11,11 +11,13 @@ from datetime import datetime
 from pathlib import Path
 
 if __package__:
+    from .query_time import STEP_AT_TIME_QUERY, TIME_TOLERANCE_MINUTES, parse_delivery_time
     from .lade_llm_context_templates import (
         BASE_TEMPORAL_SCOPES, CATALOG_VERSION, CONTEXT_PARAM_DEFAULTS, EXTENDED_QUERY_PACKS,
         add_context_arguments, add_context_params, build_extended_queries, validate_builtin_queries,
     )
 else:
+    from query_time import STEP_AT_TIME_QUERY, TIME_TOLERANCE_MINUTES, parse_delivery_time
     from lade_llm_context_templates import (
         BASE_TEMPORAL_SCOPES, CATALOG_VERSION, CONTEXT_PARAM_DEFAULTS, EXTENDED_QUERY_PACKS,
         add_context_arguments, add_context_params, build_extended_queries, validate_builtin_queries,
@@ -510,6 +512,34 @@ def build_params(query, args, drone_id):
     return params
 
 
+def fetch_step_index(driver, args):
+    """Resolve delivery time to the latest stored step at or before that time."""
+    if not args.run_id:
+        raise SystemExit("需要 --run-id 或 KG_RUN_ID")
+    if args.time_minute is None:
+        raise SystemExit("需要 --time HH:MM[:SS] 或 --time-minute 分钟数")
+    if not math.isfinite(args.time_minute) or args.time_minute < 0:
+        raise SystemExit("配送时间必须是有限的非负分钟数")
+
+    session_kwargs = {"default_access_mode": "READ"}
+    if args.database:
+        session_kwargs["database"] = args.database
+    with driver.session(**session_kwargs) as session:
+        rows = [row_to_dict(row) for row in session.run(
+            STEP_AT_TIME_QUERY,
+            run_id=args.run_id,
+            time_minute=args.time_minute,
+            # Repeated fractional-minute additions can drift by a few ns.
+            tolerance_minutes=TIME_TOLERANCE_MINUTES,
+        )]
+    if not rows or rows[0].get("step_index") is None:
+        raise SystemExit(
+            f"找不到 run_id={args.run_id} time_minute<={args.time_minute} 的 Step；"
+            "该运行可能尚未保存 Step，或输入时间早于第一步"
+        )
+    return int(rows[0]["step_index"])
+
+
 def fetch_step_time_minute(driver, args):
     if args.time_minute is not None:
         return args.time_minute
@@ -548,7 +578,18 @@ def queries_require_params(queries, params):
     return bool(required & set(params))
 
 
+def needs_time_resolution(args, queries):
+    return (
+        args.step_index is None and args.time_minute is not None
+    ) or (
+        args.time_minute is None
+        and queries_require_params(queries, {"time_minute", "start_time"})
+    )
+
+
 def resolve_time_args(driver, args, queries):
+    if args.step_index is None and args.time_minute is not None:
+        args.step_index = fetch_step_index(driver, args)
     if queries_require_params(queries, {"time_minute", "start_time"}):
         args.time_minute = fetch_step_time_minute(driver, args)
     return args
@@ -708,13 +749,18 @@ def summarize_group(records):
     }
 
 
+def query_id_sort_key(query_id):
+    return tuple(int(part) if part.isdigit() else part for part in re.split(r"(\d+)", query_id))
+
+
 def group_summaries(records, key):
     grouped = {}
     for record in records:
         grouped.setdefault(record[key], []).append(record)
+    sort_key = query_id_sort_key if key == "query_id" else None
     return {
-        group_key: summarize_group(group_records)
-        for group_key, group_records in sorted(grouped.items(), key=lambda item: item[0])
+        group_key: summarize_group(grouped[group_key])
+        for group_key in sorted(grouped, key=sort_key)
     }
 
 
@@ -780,6 +826,13 @@ def print_query_list(queries):
 
 
 def print_dry_run(queries, args):
+    if args.step_index is None and args.time_minute is not None and queries_require_params(
+        queries, {"step_index", "start_step"}
+    ):
+        raise SystemExit(
+            "--dry-run 不连接 Neo4j，时间到 step 的转换需要读取 Step 节点；"
+            "请同时提供 --step-index"
+        )
     if args.step_index is not None and args.time_minute is None:
         raise SystemExit("--dry-run 不连接 Neo4j，自动解析 time_minute 前请先显式传 --time-minute")
     for drone_id in resolve_drone_ids(args):
@@ -847,7 +900,23 @@ def env_float(name):
     return float(value) if value not in (None, "") else None
 
 
-def parse_args():
+def parse_simulation_time(value):
+    try:
+        return parse_delivery_time(value)
+    except ValueError as error:
+        raise argparse.ArgumentTypeError(str(error)) from None
+
+
+def add_time_arguments(parser):
+    parser.add_argument("--step-index", type=int, default=env_int("KG_STEP_INDEX"))
+    parser.add_argument(
+        "--time-minute", "--time", dest="time_minute", type=parse_simulation_time,
+        default=env_float("KG_TIME_MINUTE"),
+        help="配送仿真时间：分钟数或 HH:MM[:SS]；未指定 step 时取不晚于该时间的最近 Step",
+    )
+
+
+def parse_args(argv=None):
     parser = argparse.ArgumentParser(description="Run immediate Neo4j context queries before LLM calls.")
     parser.add_argument("--uri", default=os.environ.get("NEO4J_URI", DEFAULT_URI))
     parser.add_argument("--user", default=os.environ.get("NEO4J_USER", DEFAULT_USER))
@@ -860,8 +929,7 @@ def parse_args():
     parser.add_argument("--list-queries", action="store_true", help="列出可用查询和查询包后退出")
     parser.add_argument("--drone-id", action="append", default=[], help="显式指定 drone id，可重复传入")
     parser.add_argument("--drone-ids", default=None, help="逗号分隔 drone id")
-    parser.add_argument("--step-index", type=int, default=env_int("KG_STEP_INDEX"))
-    parser.add_argument("--time-minute", type=float, default=env_float("KG_TIME_MINUTE"))
+    add_time_arguments(parser)
     parser.add_argument("--history-steps", type=positive_int, default=20)
     parser.add_argument("--event-window-minutes", type=float, default=30.0)
     parser.add_argument("--deadline-horizon-minutes", type=float, default=60.0)
@@ -880,7 +948,7 @@ def parse_args():
     parser.add_argument("--print-context", action="store_true", help="把上下文 JSON 打印到 stdout")
     parser.add_argument("--dry-run", action="store_true", help="只打印查询计划，不连接 Neo4j")
     parser.add_argument("--progress-every", type=non_negative_int, default=20)
-    return parser.parse_args()
+    return parser.parse_args(argv)
 
 
 def main():

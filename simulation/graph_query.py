@@ -15,6 +15,10 @@ from dataclasses import dataclass
 from datetime import datetime, timezone
 from urllib.parse import urlsplit
 
+from scripts.query_time import (
+    STEP_AT_INDEX_QUERY, STEP_AT_TIME_QUERY, TIME_TOLERANCE_MINUTES, parse_delivery_time,
+)
+
 
 MAX_REQUEST_BYTES = 65536
 MAX_RESULT_BYTES = 1024 * 1024
@@ -41,7 +45,7 @@ class GraphQueryError(Exception):
         self.code = code
 
 
-def read_statement(query):
+def read_statement(query, parameter_names=None):
     """Conservative lexical guard, followed by the database's EXPLAIN check."""
     if not isinstance(query, str) or not query.strip() or len(query) > 32000:
         raise GraphQueryError("请输入一条不超过 32000 字符的只读 Cypher。")
@@ -66,6 +70,8 @@ def read_statement(query):
         match = TOKEN.match(query, offset)
         kind = match.lastgroup
         value = match.group()
+        if kind == "parameter" and parameter_names is not None:
+            parameter_names.add(value[1:])
         if kind not in ("space", "line", "string"):
             if kind == "symbol" and value in ("'", '"', "`", "\\"):
                 raise GraphQueryError("字符串或标识符格式不正确。")
@@ -115,6 +121,61 @@ def read_statement(query):
     else:
         explain = "EXPLAIN " + query
     return query.strip(), explain
+
+
+def resolve_time_parameters(tx, parameters, required, default_run_id=""):
+    """Fill only missing parameters referenced by the submitted Cypher."""
+    resolved = dict(parameters)
+    need_step = "step_index" in required and resolved.get("step_index") is None
+    need_time = "time_minute" in required and resolved.get("time_minute") is None
+    raw_time = resolved.get("time_minute")
+    if raw_time is None:
+        raw_time = resolved.get("time")
+    has_step = resolved.get("step_index") is not None
+    if not ((raw_time is not None and (need_step or need_time)) or (has_step and need_time)):
+        return resolved, None
+
+    if raw_time is not None:
+        try:
+            minute = parse_delivery_time(raw_time)
+        except ValueError as error:
+            raise GraphQueryError(str(error)) from None
+        resolved["time_minute"] = minute
+        if not need_step:
+            return resolved, {"source": "time", "requested_time": raw_time,
+                              "time_minute": minute}
+
+    run_id = resolved.get("run_id") or default_run_id
+    if not isinstance(run_id, str) or not run_id.strip():
+        raise GraphQueryError("时间与 step 转换需要 run_id，请在 JSON 参数中指定本次运行。")
+    resolved["run_id"] = run_id
+    if need_step:
+        result = tx.run(STEP_AT_TIME_QUERY, parameters={
+            "run_id": run_id, "time_minute": minute,
+            "tolerance_minutes": TIME_TOLERANCE_MINUTES,
+        })
+    else:
+        if type(resolved["step_index"]) is not int or resolved["step_index"] < 0:
+            raise GraphQueryError("step_index 必须是非负整数。")
+        result = tx.run(STEP_AT_INDEX_QUERY, parameters={
+            "run_id": run_id, "step_index": resolved["step_index"],
+        })
+    row = next(iter(result), None)
+    result.consume()
+    if row is None:
+        detail = f"时间 {raw_time} 及之前" if need_step else f"step_index={resolved['step_index']}"
+        raise GraphQueryError(f"run_id={run_id} 找不到 {detail} 的 Step。", 400, "step_not_found")
+    if row.get("step_index") is None or row.get("time_minute") is None:
+        raise GraphQueryError("匹配的 Step 缺少 step_index 或 time_minute。", 400, "invalid_step")
+    if need_step:
+        resolved["step_index"] = row["step_index"]
+    else:
+        resolved["time_minute"] = row["time_minute"]
+    return resolved, {
+        "source": "time" if need_step else "step_index", "run_id": run_id,
+        "requested_time": raw_time, "time_minute": resolved["time_minute"],
+        "step_index": row["step_index"], "step_time_minute": row["time_minute"],
+    }
 
 
 def json_value(value):
@@ -203,7 +264,8 @@ class GraphQueryService:
         started = time.perf_counter()
         if not isinstance(payload, dict):
             raise GraphQueryError("请求必须是 JSON 对象。")
-        query, explain = read_statement(payload.get("query"))
+        required_parameters = set()
+        query, explain = read_statement(payload.get("query"), required_parameters)
         parameters = payload.get("parameters", {})
         if not isinstance(parameters, dict):
             raise GraphQueryError("parameters 必须是 JSON 对象。")
@@ -235,6 +297,11 @@ class GraphQueryService:
                 with self._driver.session(database=self.settings.database, default_access_mode=READ_ACCESS,
                                           fetch_size=100) as session:
                     with session.begin_transaction(timeout=float(timeout), metadata={"source": "dynamic_viewer_manual_query"}) as tx:
+                        resolution_started = time.perf_counter()
+                        parameters, time_resolution = resolve_time_parameters(
+                            tx, parameters, required_parameters, self.settings.run_id,
+                        )
+                        time_resolution_ms = (time.perf_counter() - resolution_started) * 1000
                         validation = tx.run(explain, parameters=parameters).consume()
                         if validation.query_type != "r":
                             raise GraphQueryError("数据库识别为非只读查询，已拒绝执行。", 403, "read_only_required")
@@ -276,7 +343,9 @@ class GraphQueryService:
                     "target": self.config()["target"], "database": summary.database,
                     "columns": columns, "rows": rows, "row_count": len(rows), "truncated": truncated,
                     "notifications": notifications,
+                    "resolved_parameters": json_value(parameters), "time_resolution": time_resolution,
                     "timing": {"validation_ms": round(validation_ms, 3),
+                               "time_resolution_ms": round(time_resolution_ms, 3),
                                "query_client_ms": round(query_ms, 3),
                                "server_available_ms": first_ms, "server_consumed_ms": consumed_ms,
                                "server_reported_ms": (first_ms + consumed_ms) if first_ms is not None and consumed_ms is not None else None,

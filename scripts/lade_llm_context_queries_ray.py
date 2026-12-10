@@ -22,9 +22,6 @@ from scripts import lade_llm_context_queries as shared
 
 
 DEFAULT_WORKERS = 100
-DEFAULT_QUERY_LOG_PATH = Path("data/lade_llm_context_ray_query_logs.jsonl")
-DEFAULT_CONTEXT_LOG_PATH = Path("data/lade_llm_context_ray_contexts.jsonl")
-DEFAULT_SUMMARY_PATH = Path("data/lade_llm_context_ray_summary.json")
 CPU_TOPOLOGY_ROOT = Path("/sys/devices/system/cpu")
 
 
@@ -273,8 +270,7 @@ def parse_args(argv=None):
     parser.add_argument("--list-queries", action="store_true")
     parser.add_argument("--drone-id", action="append", default=[])
     parser.add_argument("--drone-ids", help="逗号分隔 drone id；未指定时生成 drone-1 至 drone-N，N 为进程数")
-    parser.add_argument("--step-index", type=int, default=shared.env_int("KG_STEP_INDEX"))
-    parser.add_argument("--time-minute", type=float, default=shared.env_float("KG_TIME_MINUTE"))
+    shared.add_time_arguments(parser)
     parser.add_argument("--history-steps", type=shared.positive_int, default=20)
     parser.add_argument("--event-window-minutes", type=float, default=30.0)
     parser.add_argument("--deadline-horizon-minutes", type=float, default=60.0)
@@ -288,9 +284,9 @@ def parse_args(argv=None):
                         help="等待全部 Actor 初始化的超时秒数，默认 180")
     parser.add_argument("--max-connection-pool-size", type=shared.positive_int, default=1, help="每个 Actor 的连接池上限，默认 1")
     parser.add_argument("--param", action="append", type=shared.parse_param, default=[])
-    parser.add_argument("--query-log-jsonl", type=Path, default=DEFAULT_QUERY_LOG_PATH)
-    parser.add_argument("--context-jsonl", type=Path, default=DEFAULT_CONTEXT_LOG_PATH)
-    parser.add_argument("--summary-json", type=Path, default=DEFAULT_SUMMARY_PATH)
+    parser.add_argument("--query-log-jsonl", type=Path, default=None, help="逐条查询耗时 JSONL；默认不写入，指定路径后启用")
+    parser.add_argument("--context-jsonl", type=Path, default=None, help="LLM 上下文 JSONL；默认不写入，指定路径后启用")
+    parser.add_argument("--summary-json", type=Path, default=None, help="汇总统计 JSON；默认不写入，指定路径后启用")
     parser.add_argument("--no-query-log", action="store_true")
     parser.add_argument("--no-context-log", action="store_true")
     parser.add_argument("--include-cypher", action="store_true")
@@ -320,13 +316,14 @@ def main():
     if not args.run_id:
         raise SystemExit("需要 --run-id 或 KG_RUN_ID")
     cpu_ids = choose_cpu_ids(args.max_workers, args.cpu_ids)
-    if args.time_minute is None and shared.queries_require_params(selected, {"time_minute", "start_time"}):
+    if shared.needs_time_resolution(args, selected):
         driver = shared.make_driver(args.uri, args.user, args.password, max_connection_pool_size=1)
         try:
             shared.resolve_time_args(driver, args, selected)
         finally:
             driver.close()
     print(f"连接: {args.uri} user={args.user} database={args.database}")
+    print(f"step_index={args.step_index} time_minute={args.time_minute}")
     print(f"Ray Actor 数: {args.max_workers}，每 Actor 预留 1 CPU；绑定 CPU: {cpu_ids}")
     print("每个 Actor 使用不同物理核心；其他系统进程仍可能在这些核心上运行。")
     for label, path in (("查询日志", args.query_log_jsonl), ("上下文日志", args.context_jsonl), ("汇总日志", args.summary_json)):
