@@ -352,18 +352,6 @@ QUERY_PACKS = {
 QUERY_PACKS.update(EXTENDED_QUERY_PACKS)
 
 
-AUTO_PARAMS = {
-    "run_id",
-    "drone_id",
-    "step_index",
-    "start_step",
-    "time_minute",
-    "start_time",
-    "limit",
-    "deadline_horizon_minutes",
-} | set(CONTEXT_PARAM_DEFAULTS)
-
-
 def parse_param(value):
     if "=" not in value:
         raise argparse.ArgumentTypeError("参数格式必须是 key=value")
@@ -593,13 +581,6 @@ def resolve_time_args(driver, args, queries):
     if queries_require_params(queries, {"time_minute", "start_time"}):
         args.time_minute = fetch_step_time_minute(driver, args)
     return args
-
-
-def execute_one(session, query, params, clock=time.perf_counter):
-    start = clock()
-    rows = [row_to_dict(row) for row in session.run(query.cypher, **params)]
-    elapsed_ms = round((clock() - start) * 1000, 3)
-    return rows, elapsed_ms
 
 
 def execute_context(driver, queries, args, drone_id, context_index, clock=time.perf_counter):

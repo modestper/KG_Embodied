@@ -4,7 +4,6 @@ import { describe, it } from "node:test";
 import {
   assistanceRoleForDrone,
   assistanceVisuals,
-  frameHasActiveAssistance,
 } from "../src/dynamic_assistance.mjs";
 
 describe("dynamic assistance visuals", () => {
@@ -62,22 +61,5 @@ describe("dynamic assistance visuals", () => {
       }),
       "requester",
     );
-  });
-
-  it("detects whether a frame contains active assistance", () => {
-    const frame = {
-      drones: [{ id: "drone-source" }, { id: "drone-helper" }],
-      task_states: {
-        "task-1": {
-          status: "assigned",
-          assistance_source_drone_id: "drone-source",
-          assigned_to: "drone-helper",
-        },
-      },
-    };
-
-    assert.equal(frameHasActiveAssistance(frame), true);
-    frame.task_states["task-1"].status = "completed";
-    assert.equal(frameHasActiveAssistance(frame), false);
   });
 });

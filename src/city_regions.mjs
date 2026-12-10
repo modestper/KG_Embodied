@@ -1,6 +1,11 @@
 import { getCityRegions } from "./data.mjs?v=20261104-fixed-regions";
-import { outlinePoints } from "./dynamic_regions.mjs";
 import { getBounds } from "./canvas_utils.mjs?v=20261021-status-colors";
+
+export function outlinePoints(region) {
+  return (region?.outline ?? [])
+    .map(([x, y]) => ({ x, y }))
+    .filter((point) => Number.isFinite(point.x) && Number.isFinite(point.y));
+}
 
 let boundaryRequest;
 

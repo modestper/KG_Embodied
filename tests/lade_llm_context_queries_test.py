@@ -6,7 +6,6 @@ import unittest
 from pathlib import Path
 
 from scripts import lade_llm_context_queries
-from scripts import lade_llm_context_queries_single as single
 from scripts.lade_llm_context_templates import (
     CATALOG_VERSION, EXTENDED_QUERY_PACKS, builtin_schema_violations, validate_builtin_queries,
 )
@@ -102,13 +101,6 @@ class LaDeLlmContextQueriesTest(unittest.TestCase):
                 if int(query.id[1:]) >= 12:
                     self.assertIn("drone_id", query.required_params)
                     self.assertIn("run_id", query.required_params)
-
-    def test_single_entry_uses_same_catalog_and_context_parameters(self):
-        for query_id, query in lade_llm_context_queries.CONTEXT_QUERIES.items():
-            other = single.CONTEXT_QUERIES[query_id]
-            self.assertEqual((query.name, query.cypher, query.temporal_scope),
-                             (other.name, other.cypher, other.temporal_scope))
-        self.assertEqual(single.QUERY_PACKS, lade_llm_context_queries.QUERY_PACKS)
 
     def test_all_builtins_stay_within_observed_graph_contract(self):
         for query in lade_llm_context_queries.CONTEXT_QUERIES.values():

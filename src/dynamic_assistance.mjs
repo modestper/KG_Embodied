@@ -32,9 +32,3 @@ export function assistanceRoleForDrone(drone, taskStates = {}) {
 
   return null;
 }
-
-export function frameHasActiveAssistance(frame) {
-  return (frame?.drones ?? []).some(
-    (drone) => assistanceRoleForDrone(drone, frame?.task_states) !== null,
-  );
-}
