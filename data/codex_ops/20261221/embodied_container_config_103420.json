@@ -1,0 +1,931 @@
+{
+  "captured_at": "2026-12-21T10:34:20.388416+08:00",
+  "instances": [
+    {
+      "port": 56687,
+      "expected_name": "embodied_neo4j",
+      "version": [
+        {
+          "edition": "community",
+          "name": "Neo4j Kernel",
+          "versions": [
+            "2026.05.0"
+          ]
+        },
+        {
+          "edition": "",
+          "name": "Cypher",
+          "versions": [
+            "5",
+            "25"
+          ]
+        }
+      ],
+      "jvm": [
+        {
+          "process": "7@9d22444a6ba6",
+          "start_ms": 1796799353496
+        }
+      ],
+      "os": [
+        {
+          "processors": 4,
+          "memory_bytes": 6442450944
+        }
+      ],
+      "settings": [
+        {
+          "name": "db.memory.transaction.max",
+          "value": "0B",
+          "isExplicitlySet": false
+        },
+        {
+          "name": "db.memory.transaction.total.max",
+          "value": "0B",
+          "isExplicitlySet": false
+        },
+        {
+          "name": "db.transaction.bookmark_ready_timeout",
+          "value": "30s",
+          "isExplicitlySet": false
+        },
+        {
+          "name": "db.transaction.concurrent.maximum",
+          "value": "1000",
+          "isExplicitlySet": false
+        },
+        {
+          "name": "db.transaction.monitor.check.interval",
+          "value": "2s",
+          "isExplicitlySet": false
+        },
+        {
+          "name": "db.transaction.sampling.percentage",
+          "value": "5",
+          "isExplicitlySet": false
+        },
+        {
+          "name": "db.transaction.timeout",
+          "value": "0s",
+          "isExplicitlySet": false
+        },
+        {
+          "name": "db.transaction.tracing.level",
+          "value": "DISABLED",
+          "isExplicitlySet": false
+        },
+        {
+          "name": "dbms.memory.transaction.total.max",
+          "value": "1.40GiB",
+          "isExplicitlySet": false
+        },
+        {
+          "name": "server.bolt.additional_listen_addresses",
+          "value": "",
+          "isExplicitlySet": false
+        },
+        {
+          "name": "server.bolt.advertised_address",
+          "value": "localhost:7687",
+          "isExplicitlySet": false
+        },
+        {
+          "name": "server.bolt.connection_keep_alive",
+          "value": "1m",
+          "isExplicitlySet": false
+        },
+        {
+          "name": "server.bolt.connection_keep_alive_for_requests",
+          "value": "ALL",
+          "isExplicitlySet": false
+        },
+        {
+          "name": "server.bolt.connection_keep_alive_probes",
+          "value": "2",
+          "isExplicitlySet": false
+        },
+        {
+          "name": "server.bolt.connection_keep_alive_streaming_scheduling_interval",
+          "value": "1m",
+          "isExplicitlySet": false
+        },
+        {
+          "name": "server.bolt.enable_network_error_accounting",
+          "value": "true",
+          "isExplicitlySet": false
+        },
+        {
+          "name": "server.bolt.enabled",
+          "value": "true",
+          "isExplicitlySet": true
+        },
+        {
+          "name": "server.bolt.listen_address",
+          "value": "0.0.0.0:7687",
+          "isExplicitlySet": false
+        },
+        {
+          "name": "server.bolt.network_abort_clear_window_duration",
+          "value": "10m",
+          "isExplicitlySet": false
+        },
+        {
+          "name": "server.bolt.network_abort_warn_threshold",
+          "value": "2",
+          "isExplicitlySet": false
+        },
+        {
+          "name": "server.bolt.network_abort_warn_window_duration",
+          "value": "10m",
+          "isExplicitlySet": false
+        },
+        {
+          "name": "server.bolt.ocsp_stapling_enabled",
+          "value": "false",
+          "isExplicitlySet": false
+        },
+        {
+          "name": "server.bolt.telemetry.enabled",
+          "value": "false",
+          "isExplicitlySet": false
+        },
+        {
+          "name": "server.bolt.thread_pool_keep_alive",
+          "value": "5m",
+          "isExplicitlySet": false
+        },
+        {
+          "name": "server.bolt.thread_pool_max_size",
+          "value": "400",
+          "isExplicitlySet": false
+        },
+        {
+          "name": "server.bolt.thread_pool_min_size",
+          "value": "5",
+          "isExplicitlySet": false
+        },
+        {
+          "name": "server.bolt.thread_starvation_clear_window_duration",
+          "value": "10m",
+          "isExplicitlySet": false
+        },
+        {
+          "name": "server.bolt.thread_starvation_warn_threshold",
+          "value": "2",
+          "isExplicitlySet": false
+        },
+        {
+          "name": "server.bolt.thread_starvation_warn_window_duration",
+          "value": "10m",
+          "isExplicitlySet": false
+        },
+        {
+          "name": "server.bolt.tls_level",
+          "value": "DISABLED",
+          "isExplicitlySet": false
+        },
+        {
+          "name": "server.bolt.traffic_accounting_check_period",
+          "value": "5m",
+          "isExplicitlySet": false
+        },
+        {
+          "name": "server.bolt.traffic_accounting_clear_duration",
+          "value": "10m",
+          "isExplicitlySet": false
+        },
+        {
+          "name": "server.bolt.traffic_accounting_incoming_threshold_mbps",
+          "value": "950",
+          "isExplicitlySet": false
+        },
+        {
+          "name": "server.bolt.traffic_accounting_outgoing_threshold_mbps",
+          "value": "950",
+          "isExplicitlySet": false
+        },
+        {
+          "name": "server.bolt.unix_socket_auth",
+          "value": "true",
+          "isExplicitlySet": false
+        },
+        {
+          "name": "server.bolt.unix_socket_delete",
+          "value": "false",
+          "isExplicitlySet": false
+        },
+        {
+          "name": "server.bolt.unix_socket_enabled",
+          "value": "false",
+          "isExplicitlySet": false
+        },
+        {
+          "name": "server.bolt.unix_socket_path",
+          "value": null,
+          "isExplicitlySet": false
+        },
+        {
+          "name": "server.bolt.unix_socket_permission_mask",
+          "value": "rwx--x--x",
+          "isExplicitlySet": false
+        },
+        {
+          "name": "server.bolt.unix_socket_thread_pool_keep_alive",
+          "value": "5m",
+          "isExplicitlySet": false
+        },
+        {
+          "name": "server.bolt.unix_socket_thread_pool_max_size",
+          "value": "20",
+          "isExplicitlySet": false
+        },
+        {
+          "name": "server.bolt.unix_socket_thread_pool_min_size",
+          "value": "0",
+          "isExplicitlySet": false
+        },
+        {
+          "name": "server.bolt.unix_socket_use_dedicated_thread_pool",
+          "value": "true",
+          "isExplicitlySet": false
+        },
+        {
+          "name": "server.db.query_cache_size",
+          "value": "1000",
+          "isExplicitlySet": false
+        },
+        {
+          "name": "server.directories.configuration",
+          "value": "/var/lib/neo4j/conf",
+          "isExplicitlySet": true
+        },
+        {
+          "name": "server.directories.data",
+          "value": "/var/lib/neo4j/data",
+          "isExplicitlySet": false
+        },
+        {
+          "name": "server.directories.dumps.root",
+          "value": "/var/lib/neo4j/data/dumps",
+          "isExplicitlySet": false
+        },
+        {
+          "name": "server.directories.import",
+          "value": "/var/lib/neo4j/import",
+          "isExplicitlySet": true
+        },
+        {
+          "name": "server.directories.lib",
+          "value": "/var/lib/neo4j/lib",
+          "isExplicitlySet": false
+        },
+        {
+          "name": "server.directories.licenses",
+          "value": "/var/lib/neo4j/licenses",
+          "isExplicitlySet": false
+        },
+        {
+          "name": "server.directories.logs",
+          "value": "/logs",
+          "isExplicitlySet": true
+        },
+        {
+          "name": "server.directories.neo4j_home",
+          "value": "/var/lib/neo4j",
+          "isExplicitlySet": true
+        },
+        {
+          "name": "server.directories.plugins",
+          "value": "/var/lib/neo4j/plugins",
+          "isExplicitlySet": false
+        },
+        {
+          "name": "server.directories.run",
+          "value": "/var/lib/neo4j/run",
+          "isExplicitlySet": false
+        },
+        {
+          "name": "server.directories.script.root",
+          "value": "/var/lib/neo4j/data/scripts",
+          "isExplicitlySet": false
+        },
+        {
+          "name": "server.directories.seeds",
+          "value": "/var/lib/neo4j/seeds",
+          "isExplicitlySet": false
+        },
+        {
+          "name": "server.directories.transaction.logs.root",
+          "value": "/var/lib/neo4j/data/transactions",
+          "isExplicitlySet": false
+        },
+        {
+          "name": "server.http.advertised_address",
+          "value": "localhost:7474",
+          "isExplicitlySet": false
+        },
+        {
+          "name": "server.http.enabled",
+          "value": "true",
+          "isExplicitlySet": true
+        },
+        {
+          "name": "server.http.listen_address",
+          "value": "0.0.0.0:7474",
+          "isExplicitlySet": false
+        },
+        {
+          "name": "server.http.transaction_idle_timeout",
+          "value": "30s",
+          "isExplicitlySet": false
+        },
+        {
+          "name": "server.http.x_forward.allow_hosts",
+          "value": "",
+          "isExplicitlySet": false
+        },
+        {
+          "name": "server.http.x_forward.allow_proxies",
+          "value": "",
+          "isExplicitlySet": false
+        },
+        {
+          "name": "server.http.x_forward.enabled",
+          "value": "true",
+          "isExplicitlySet": false
+        },
+        {
+          "name": "server.http.x_forward.private_ips_enabled",
+          "value": "false",
+          "isExplicitlySet": false
+        },
+        {
+          "name": "server.https.advertised_address",
+          "value": "localhost:7473",
+          "isExplicitlySet": false
+        },
+        {
+          "name": "server.https.enabled",
+          "value": "false",
+          "isExplicitlySet": true
+        },
+        {
+          "name": "server.https.listen_address",
+          "value": "0.0.0.0:7473",
+          "isExplicitlySet": false
+        },
+        {
+          "name": "server.memory.heap.initial_size",
+          "value": "2.00GiB",
+          "isExplicitlySet": true
+        },
+        {
+          "name": "server.memory.heap.max_size",
+          "value": "2.00GiB",
+          "isExplicitlySet": true
+        },
+        {
+          "name": "server.memory.pagecache.async",
+          "value": "false",
+          "isExplicitlySet": false
+        },
+        {
+          "name": "server.memory.pagecache.directio",
+          "value": "false",
+          "isExplicitlySet": false
+        },
+        {
+          "name": "server.memory.pagecache.flush.buffer.enabled",
+          "value": "false",
+          "isExplicitlySet": false
+        },
+        {
+          "name": "server.memory.pagecache.flush.buffer.size_in_pages",
+          "value": "128",
+          "isExplicitlySet": false
+        },
+        {
+          "name": "server.memory.pagecache.scan.prefetchers",
+          "value": "4",
+          "isExplicitlySet": false
+        },
+        {
+          "name": "server.memory.pagecache.size",
+          "value": "2.00GiB",
+          "isExplicitlySet": true
+        },
+        {
+          "name": "server.memory.query_cache.per_db_cache_num_entries",
+          "value": "1000",
+          "isExplicitlySet": false
+        }
+      ],
+      "indexes": [
+        {
+          "state": "ONLINE",
+          "type": "LOOKUP",
+          "count": 2
+        },
+        {
+          "state": "ONLINE",
+          "type": "RANGE",
+          "count": 3
+        }
+      ],
+      "cgroup_path": "/sys/fs/cgroup/system.slice/docker-9d22444a6ba6b2f1a4a46c6dde006a9d2ade5f3014ab81d530f6fa4acf3f9b5c.scope",
+      "cgroup_hierarchy": [
+        {
+          "path": "/sys/fs/cgroup/system.slice/docker-9d22444a6ba6b2f1a4a46c6dde006a9d2ade5f3014ab81d530f6fa4acf3f9b5c.scope",
+          "values": {
+            "cpu.max": "400000 100000",
+            "cpu.weight": "100",
+            "cpuset.cpus.effective": "0-255",
+            "memory.max": "6442450944",
+            "memory.high": "max",
+            "memory.swap.max": "max",
+            "memory.current": "3273228288",
+            "io.max": "",
+            "io.weight": "default 100",
+            "pids.max": "309122"
+          }
+        },
+        {
+          "path": "/sys/fs/cgroup/system.slice",
+          "values": {
+            "cpu.max": "max 100000",
+            "cpu.weight": "100",
+            "cpuset.cpus.effective": "0-255",
+            "memory.max": "max",
+            "memory.high": "max",
+            "memory.swap.max": "max",
+            "memory.current": "92035166208",
+            "io.max": "",
+            "io.weight": "default 100",
+            "pids.max": "max"
+          }
+        },
+        {
+          "path": "/sys/fs/cgroup",
+          "values": {
+            "cpu.max": {
+              "error": "FileNotFoundError"
+            },
+            "cpu.weight": {
+              "error": "FileNotFoundError"
+            },
+            "cpuset.cpus.effective": "0-255",
+            "memory.max": {
+              "error": "FileNotFoundError"
+            },
+            "memory.high": {
+              "error": "FileNotFoundError"
+            },
+            "memory.swap.max": {
+              "error": "FileNotFoundError"
+            },
+            "memory.current": {
+              "error": "FileNotFoundError"
+            },
+            "io.max": {
+              "error": "FileNotFoundError"
+            },
+            "io.weight": {
+              "error": "FileNotFoundError"
+            },
+            "pids.max": {
+              "error": "FileNotFoundError"
+            }
+          }
+        }
+      ],
+      "proc": [
+        {
+          "host_java_pid": 1354884,
+          "mounts": [
+            "18423 18414 259:3 /var/lib/docker/volumes/431973a230e1ddd4b0ca6812212977a5eaa2cd20bb5802e89ba0fb85fb85d6cb/_data /logs rw,relatime master:1 - ext4 /dev/nvme0n1p3 rw,errors=remount-ro",
+            "18424 18414 8:1 /zc/datasets/LaDe/neo4j_ab/embodied_neo4j /data rw,relatime - ext4 /dev/sda1 rw"
+          ]
+        }
+      ]
+    },
+    {
+      "port": 58687,
+      "expected_name": "embodied_warehouse",
+      "version": [
+        {
+          "edition": "community",
+          "name": "Neo4j Kernel",
+          "versions": [
+            "5.26.32"
+          ]
+        }
+      ],
+      "jvm": [
+        {
+          "process": "7@4ee9fcddfaf4",
+          "start_ms": 1797321490675
+        }
+      ],
+      "os": [
+        {
+          "processors": 256,
+          "memory_bytes": 270210981888
+        }
+      ],
+      "settings": [
+        {
+          "name": "db.memory.transaction.max",
+          "value": "0B",
+          "isExplicitlySet": false
+        },
+        {
+          "name": "db.memory.transaction.total.max",
+          "value": "0B",
+          "isExplicitlySet": false
+        },
+        {
+          "name": "db.transaction.bookmark_ready_timeout",
+          "value": "30s",
+          "isExplicitlySet": false
+        },
+        {
+          "name": "db.transaction.concurrent.maximum",
+          "value": "1000",
+          "isExplicitlySet": false
+        },
+        {
+          "name": "db.transaction.monitor.check.interval",
+          "value": "2s",
+          "isExplicitlySet": false
+        },
+        {
+          "name": "db.transaction.sampling.percentage",
+          "value": "5",
+          "isExplicitlySet": false
+        },
+        {
+          "name": "db.transaction.timeout",
+          "value": "0s",
+          "isExplicitlySet": false
+        },
+        {
+          "name": "db.transaction.tracing.level",
+          "value": "DISABLED",
+          "isExplicitlySet": false
+        },
+        {
+          "name": "dbms.memory.transaction.total.max",
+          "value": "716.80MiB",
+          "isExplicitlySet": false
+        },
+        {
+          "name": "server.bolt.additional_listen_addresses",
+          "value": "",
+          "isExplicitlySet": false
+        },
+        {
+          "name": "server.bolt.advertised_address",
+          "value": "localhost:7687",
+          "isExplicitlySet": false
+        },
+        {
+          "name": "server.bolt.connection_keep_alive",
+          "value": "1m",
+          "isExplicitlySet": false
+        },
+        {
+          "name": "server.bolt.connection_keep_alive_for_requests",
+          "value": "ALL",
+          "isExplicitlySet": false
+        },
+        {
+          "name": "server.bolt.connection_keep_alive_probes",
+          "value": "2",
+          "isExplicitlySet": false
+        },
+        {
+          "name": "server.bolt.connection_keep_alive_streaming_scheduling_interval",
+          "value": "1m",
+          "isExplicitlySet": false
+        },
+        {
+          "name": "server.bolt.enable_network_error_accounting",
+          "value": "true",
+          "isExplicitlySet": false
+        },
+        {
+          "name": "server.bolt.enabled",
+          "value": "true",
+          "isExplicitlySet": true
+        },
+        {
+          "name": "server.bolt.listen_address",
+          "value": "0.0.0.0:7687",
+          "isExplicitlySet": false
+        },
+        {
+          "name": "server.bolt.network_abort_clear_window_duration",
+          "value": "10m",
+          "isExplicitlySet": false
+        },
+        {
+          "name": "server.bolt.network_abort_warn_threshold",
+          "value": "2",
+          "isExplicitlySet": false
+        },
+        {
+          "name": "server.bolt.network_abort_warn_window_duration",
+          "value": "10m",
+          "isExplicitlySet": false
+        },
+        {
+          "name": "server.bolt.ocsp_stapling_enabled",
+          "value": "false",
+          "isExplicitlySet": false
+        },
+        {
+          "name": "server.bolt.telemetry.enabled",
+          "value": "false",
+          "isExplicitlySet": false
+        },
+        {
+          "name": "server.bolt.thread_pool_keep_alive",
+          "value": "5m",
+          "isExplicitlySet": false
+        },
+        {
+          "name": "server.bolt.thread_pool_max_size",
+          "value": "400",
+          "isExplicitlySet": false
+        },
+        {
+          "name": "server.bolt.thread_pool_min_size",
+          "value": "5",
+          "isExplicitlySet": false
+        },
+        {
+          "name": "server.bolt.thread_starvation_clear_window_duration",
+          "value": "10m",
+          "isExplicitlySet": false
+        },
+        {
+          "name": "server.bolt.thread_starvation_warn_threshold",
+          "value": "2",
+          "isExplicitlySet": false
+        },
+        {
+          "name": "server.bolt.thread_starvation_warn_window_duration",
+          "value": "10m",
+          "isExplicitlySet": false
+        },
+        {
+          "name": "server.bolt.tls_level",
+          "value": "DISABLED",
+          "isExplicitlySet": false
+        },
+        {
+          "name": "server.bolt.traffic_accounting_check_period",
+          "value": "5m",
+          "isExplicitlySet": false
+        },
+        {
+          "name": "server.bolt.traffic_accounting_clear_duration",
+          "value": "10m",
+          "isExplicitlySet": false
+        },
+        {
+          "name": "server.bolt.traffic_accounting_incoming_threshold_mbps",
+          "value": "950",
+          "isExplicitlySet": false
+        },
+        {
+          "name": "server.bolt.traffic_accounting_outgoing_threshold_mbps",
+          "value": "950",
+          "isExplicitlySet": false
+        },
+        {
+          "name": "server.db.query_cache_size",
+          "value": "1000",
+          "isExplicitlySet": false
+        },
+        {
+          "name": "server.directories.data",
+          "value": "/var/lib/neo4j/data",
+          "isExplicitlySet": false
+        },
+        {
+          "name": "server.directories.dumps.root",
+          "value": "/var/lib/neo4j/data/dumps",
+          "isExplicitlySet": false
+        },
+        {
+          "name": "server.directories.import",
+          "value": "/var/lib/neo4j/import",
+          "isExplicitlySet": true
+        },
+        {
+          "name": "server.directories.lib",
+          "value": "/var/lib/neo4j/lib",
+          "isExplicitlySet": false
+        },
+        {
+          "name": "server.directories.licenses",
+          "value": "/var/lib/neo4j/licenses",
+          "isExplicitlySet": false
+        },
+        {
+          "name": "server.directories.logs",
+          "value": "/logs",
+          "isExplicitlySet": true
+        },
+        {
+          "name": "server.directories.neo4j_home",
+          "value": "/var/lib/neo4j",
+          "isExplicitlySet": true
+        },
+        {
+          "name": "server.directories.plugins",
+          "value": "/var/lib/neo4j/plugins",
+          "isExplicitlySet": false
+        },
+        {
+          "name": "server.directories.run",
+          "value": "/var/lib/neo4j/run",
+          "isExplicitlySet": false
+        },
+        {
+          "name": "server.directories.script.root",
+          "value": "/var/lib/neo4j/data/scripts",
+          "isExplicitlySet": false
+        },
+        {
+          "name": "server.directories.transaction.logs.root",
+          "value": "/var/lib/neo4j/data/transactions",
+          "isExplicitlySet": false
+        },
+        {
+          "name": "server.http.advertised_address",
+          "value": "localhost:7474",
+          "isExplicitlySet": false
+        },
+        {
+          "name": "server.http.enabled",
+          "value": "true",
+          "isExplicitlySet": true
+        },
+        {
+          "name": "server.http.listen_address",
+          "value": "0.0.0.0:7474",
+          "isExplicitlySet": false
+        },
+        {
+          "name": "server.http.transaction_idle_timeout",
+          "value": "30s",
+          "isExplicitlySet": false
+        },
+        {
+          "name": "server.https.advertised_address",
+          "value": "localhost:7473",
+          "isExplicitlySet": false
+        },
+        {
+          "name": "server.https.enabled",
+          "value": "false",
+          "isExplicitlySet": true
+        },
+        {
+          "name": "server.https.listen_address",
+          "value": "0.0.0.0:7473",
+          "isExplicitlySet": false
+        },
+        {
+          "name": "server.memory.heap.initial_size",
+          "value": "512.00MiB",
+          "isExplicitlySet": true
+        },
+        {
+          "name": "server.memory.heap.max_size",
+          "value": "1.00GiB",
+          "isExplicitlySet": true
+        },
+        {
+          "name": "server.memory.pagecache.directio",
+          "value": "false",
+          "isExplicitlySet": false
+        },
+        {
+          "name": "server.memory.pagecache.flush.buffer.enabled",
+          "value": "false",
+          "isExplicitlySet": false
+        },
+        {
+          "name": "server.memory.pagecache.flush.buffer.size_in_pages",
+          "value": "128",
+          "isExplicitlySet": false
+        },
+        {
+          "name": "server.memory.pagecache.scan.prefetchers",
+          "value": "4",
+          "isExplicitlySet": false
+        },
+        {
+          "name": "server.memory.pagecache.size",
+          "value": "512.00MiB",
+          "isExplicitlySet": true
+        },
+        {
+          "name": "server.memory.query_cache.per_db_cache_num_entries",
+          "value": "1000",
+          "isExplicitlySet": false
+        }
+      ],
+      "indexes": [
+        {
+          "state": "ONLINE",
+          "type": "LOOKUP",
+          "count": 2
+        },
+        {
+          "state": "ONLINE",
+          "type": "RANGE",
+          "count": 25
+        }
+      ],
+      "cgroup_path": "/sys/fs/cgroup/system.slice/docker-4ee9fcddfaf4ea840cec8ebf07fee6eb2f321da5a0a9992daf06264fca53f1ed.scope",
+      "cgroup_hierarchy": [
+        {
+          "path": "/sys/fs/cgroup/system.slice/docker-4ee9fcddfaf4ea840cec8ebf07fee6eb2f321da5a0a9992daf06264fca53f1ed.scope",
+          "values": {
+            "cpu.max": "max 100000",
+            "cpu.weight": "100",
+            "cpuset.cpus.effective": "0-255",
+            "memory.max": "max",
+            "memory.high": "max",
+            "memory.swap.max": "max",
+            "memory.current": "1757331456",
+            "io.max": "",
+            "io.weight": "default 100",
+            "pids.max": "309122"
+          }
+        },
+        {
+          "path": "/sys/fs/cgroup/system.slice",
+          "values": {
+            "cpu.max": "max 100000",
+            "cpu.weight": "100",
+            "cpuset.cpus.effective": "0-255",
+            "memory.max": "max",
+            "memory.high": "max",
+            "memory.swap.max": "max",
+            "memory.current": "92548210688",
+            "io.max": "",
+            "io.weight": "default 100",
+            "pids.max": "max"
+          }
+        },
+        {
+          "path": "/sys/fs/cgroup",
+          "values": {
+            "cpu.max": {
+              "error": "FileNotFoundError"
+            },
+            "cpu.weight": {
+              "error": "FileNotFoundError"
+            },
+            "cpuset.cpus.effective": "0-255",
+            "memory.max": {
+              "error": "FileNotFoundError"
+            },
+            "memory.high": {
+              "error": "FileNotFoundError"
+            },
+            "memory.swap.max": {
+              "error": "FileNotFoundError"
+            },
+            "memory.current": {
+              "error": "FileNotFoundError"
+            },
+            "io.max": {
+              "error": "FileNotFoundError"
+            },
+            "io.weight": {
+              "error": "FileNotFoundError"
+            },
+            "pids.max": {
+              "error": "FileNotFoundError"
+            }
+          }
+        }
+      ],
+      "proc": [
+        {
+          "host_java_pid": 3352161,
+          "mounts": [
+            "19629 19620 259:3 /var/lib/docker/volumes/ebfb52be51133624de36ad65fa476c40c2215fb01e125c6b57d7a9fb13f375d0/_data /logs rw,relatime master:1 - ext4 /dev/nvme0n1p3 rw,errors=remount-ro",
+            "19630 19620 8:1 /zc/datasets/warehouse/neo4j_ab/embodied_warehouse /data rw,relatime - ext4 /dev/sda1 rw"
+          ]
+        }
+      ]
+    }
+  ]
+}
